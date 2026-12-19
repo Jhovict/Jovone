@@ -179,12 +179,14 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
    GIRO — protótipo de direção por inclinação (estilo "tilt" de corrida)
    Um único arquivo. Three.js r128. Física a 240 Hz. Português do Brasil.
    ===================================================================== */
-const VERSION='0.2';
+const VERSION='0.3';
 const NEWS=[
-  'Direção recalibrada: a inclinação total agora leva o carro exatamente ao limite do pneu em cada velocidade. Pequenos movimentos fazem curvas suaves.',
-  'Carro muito mais estável: traseira mais firme e controle de estabilidade junto com o de tração. Acabou o giro de 180° em curva leve.',
-  'Freio por toque entra de forma progressiva, sem travar o carro de uma vez.',
-  'Ao escorregar, sobra volante para corrigir (contraesterço).'
+  'Acabou o drift na curva longa: o freio não rouba mais a aderência da traseira (ABS que guarda aderência para a curva e menos freio atrás).',
+  'O freio assistido agora freia antes da curva, e não no meio dela.',
+  'Controle de estabilidade também segura o carro quando a traseira começa a escorregar de lado.',
+  'Direção recalibrada com o limite real do pneu: na sensibilidade 5, até ~24° de inclinação a curva é progressiva em qualquer velocidade.',
+  'Menos atraso entre o movimento do celular e o volante.',
+  'Controle de tração não deixa mais o carro parado na grama.'
 ];
 const $=s=>document.querySelector(s);
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
@@ -212,10 +214,10 @@ function oneEuro(minCutoff,beta,dCutoff){
   f.reset=()=>{xp=null;dxp=0};return f;
 }
 const tilt=(function(){
-  const cfg={maxAngleDeg:32,deadZoneDeg:1.5,expo:0.3,gyroTrust:0.98,flat:0.35,invert:false};
+  const cfg={maxAngleDeg:32,deadZoneDeg:1.5,expo:0.12,gyroTrust:0.98,flat:0.35,invert:false};
   let fused=null,neutral=0,lastT=0,steer=0,reliable=true,gx=0,gy=0,gz=0,wz=0,haveMotion=false,haveGyro=false,lastData=0,gyroSign=1,corr=0,listening=false;
   let angDeg=0;
-  const filt=oneEuro(1.0,0.02);
+  const filt=oneEuro(1.8,0.05);
   const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
   function scrAngle(){
     if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
@@ -314,7 +316,7 @@ function buildTrackData(){
   const MU=1.12*9.81,VMAX=95,DEC=9.0;
   for(let i=0;i<N;i++){const k=Math.abs(T.k[i]);T.vT[i]=k<1e-5?VMAX:Math.min(VMAX,Math.sqrt(MU/k))}
   for(let i=0;i<N;i++)T.vP[i]=T.vT[i];
-  for(let pass=0;pass<2;pass++)for(let j=N-1;j>=0;j--){const i=j,n=(i+1)%N;T.vP[i]=Math.min(T.vP[i],Math.sqrt(T.vP[n]*T.vP[n]+2*DEC*T.ds))}
+  for(let pass=0;pass<3;pass++)for(let j=N-1;j>=0;j--){const i=j,n=(i+1)%N;const vn=T.vP[n],lat=vn*vn*Math.abs(T.k[n]);const dec=Math.max(1.5,Math.sqrt(Math.max(0,DEC*DEC-lat*lat))*0.9);T.vP[i]=Math.min(T.vP[i],Math.sqrt(vn*vn+2*dec*T.ds))}
   // zebras nas curvas
   for(let i=0;i<N;i++){const k=T.k[i];if(Math.abs(k)>1/260){for(let j=-6;j<=6;j++){const q=(i+j+N)%N;if(k>0)T.kerbL[q]=T.kerbR[q]=1;else T.kerbL[q]=T.kerbR[q]=1}}}
   let minR=1e9;for(let i=0;i<N;i++)if(Math.abs(T.k[i])>1e-6)minR=Math.min(minR,1/Math.abs(T.k[i]));
@@ -518,13 +520,13 @@ function buildCar(color,ghost){
 }
 
 /* === FÍSICA (modelo "bicicleta" de dois eixos) === */
-const CAR={m:1300,Iz:2000,a:1.15,b:1.45,h:0.40,P:265000,Fmax:7600,mu:1.25,CdA:0.39,roll:160,maxSteer:0.58,brakeG:1.22,down:0.34};
-const car={lastFyr:0,tcOn:false,x:0,z:0,psi:0,vx:0,vy:0,r:0,ax:0,delta:0,thr:0,brk:0,slipF:0,slipR:0,spin:0,idx:0,lat:0,surf:'asfalto',onKerb:false,off4:false,rev:false,stopT:0,gear:1,rpm:900,wheelRot:0,hit:0};
+const CAR={m:1300,Iz:2000,a:1.15,b:1.45,h:0.32,P:265000,Fmax:7600,mu:1.25,CdA:0.39,roll:160,maxSteer:0.58,brakeG:1.22,down:0.34};
+const car={lastFyr:0,lastFyf:0,tcOn:false,x:0,z:0,psi:0,vx:0,vy:0,r:0,ax:0,delta:0,thr:0,brk:0,slipF:0,slipR:0,spin:0,idx:0,lat:0,surf:'asfalto',onKerb:false,off4:false,rev:false,stopT:0,gear:1,rpm:900,wheelRot:0,hit:0};
 const inp={throttle:0,brake:0,steer:0};
 function pac(al,D,Fz,Fz0,Cs){const c=Cs||1.55,B=(c>1.5?14.5:13.4)*Math.sqrt(Fz0/Math.max(Fz,300));return D*Math.sin(c*Math.atan(B*al))} // rigidez menos sensível à carga (pneu real)
 function physStep(dt){
   const C=CAR,g=9.81,L=C.a+C.b;
-  const sMu=car.off4?0.55:(car.onKerb?0.95:1);
+  const gf=car.grassF||0;const sMu=lerp(car.onKerb?0.95:1,0.66,gf);
   const vxa=Math.abs(car.vx),sgn=car.vx>=0?1:-1;
   const down=C.down*car.vx*car.vx;
   let Fzf=Math.max(400,C.m*g*C.b/L-C.m*car.ax*C.h/L+down*0.45),Fzr=Math.max(400,C.m*g*C.a/L+C.m*car.ax*C.h/L+down*0.55);
@@ -536,11 +538,13 @@ function physStep(dt){
   if(car.rev){Fdrive=car.vx>-7?-2600*inp.brake:0}
   else{
     if(inp.throttle>0&&car.vx>-0.5){const vv=Math.max(vxa,4);Fdrive=inp.throttle*Math.min(C.Fmax,C.P/vv);if(car.vx>92)Fdrive*=0.2}
-    if(inp.brake>0&&vxa>0.05){const Fb=inp.brake*C.brakeG*C.m*g;Fbf=Math.min(Fb*0.7,muF*0.93);Fbr=Math.min(Fb*0.3,muR*0.45)}
+    if(inp.brake>0&&vxa>0.05){const Fb=inp.brake*C.brakeG*C.m*g;
+      const capF=Math.sqrt(Math.max(0.09*muF*muF,(0.93*muF)*(0.93*muF)-car.lastFyf*car.lastFyf)),capR=Math.sqrt(Math.max(0.04*muR*muR,(0.35*muR)*(0.35*muR)-0.25*car.lastFyr*car.lastFyr));
+      Fbf=Math.min(Fb*0.8,capF);Fbr=Math.min(Fb*0.2,capR)} // ABS: guarda aderência para a curva
   }
   car.tcOn=false;
   if(S.tc&&Fdrive>0){ // controle de tração: respeita a força lateral que a traseira já usa e corta se o carro escorrega de lado
-    const lim=Math.sqrt(Math.max(0.0025*muR*muR,(0.95*muR)*(0.95*muR)-car.lastFyr*car.lastFyr));
+    const lim=Math.sqrt(Math.max(0.0625*muR*muR,(0.95*muR)*(0.95*muR)-car.lastFyr*car.lastFyr));
     if(Fdrive>lim){Fdrive=lim;car.tcOn=true}
     const rs=Math.abs(car.vy-C.b*car.r);if(rs>0.6&&vxa>3){Fdrive*=clamp(1-(rs-0.6)*0.6,0.15,1);car.tcOn=true}
   }
@@ -552,11 +556,14 @@ function physStep(dt){
   const af=Math.atan2(car.vy+C.a*car.r,vxs)-d*sgn,ar=Math.atan2(car.vy-C.b*car.r,vxs);
   const Fyf=-pac(af,muF*latF,Fzf,Fzf0),Fyr=-pac(ar,muR*latR,Fzr,Fzr0,1.38);
   let Fd=C.CdA*car.vx*vxa+(vxa>0.1?C.roll*sgn:0);
-  if(car.off4&&vxa>0.1)Fd+=C.m*2.6*sgn;
+  if(gf>0&&vxa>0.1)Fd+=C.m*2.4*gf*sgn;
   let Mesc=0;car.escOn=false;
-  if(S.tc&&vxa>5){ // controle de estabilidade: só corta o giro que passa do que o volante pede
+  if(vxa>5){ // controle de estabilidade: corta o giro que passa do que o volante pede e a deriva da traseira
+    const kE=S.tc?1:0.45;
     const rmax=C.mu*g/vxa,rref=clamp(car.vx*Math.tan(d)/L,-rmax,rmax),ex=car.r-rref;
-    if(Math.abs(ex)>0.06&&Math.sign(ex)===Math.sign(car.r||ex)){Mesc=-Math.sign(ex)*Math.min(Math.abs(ex)-0.06,0.8)*9000;car.escOn=true}
+    if(Math.abs(ex)>0.05&&Math.sign(ex)===Math.sign(car.r||ex)){Mesc=-Math.sign(ex)*Math.min(Math.abs(ex)-0.05,0.8)*11000*kE;car.escOn=true}
+    const beta=Math.atan2(car.vy,vxa);
+    if(Math.abs(beta)>0.06&&Math.sign(beta)!==Math.sign(car.r)){Mesc+=-Math.sign(car.r)*Math.min(Math.abs(beta)-0.06,0.4)*70000*kE;car.escOn=true}
   }
   const cd=Math.cos(d),sd=Math.sin(d);
   const Flong=Fxf*cd-Fyf*sd+Fxr-Fd;
@@ -572,7 +579,7 @@ function physStep(dt){
   car.psi+=car.r*dt;
   const fx=Math.sin(car.psi),fz=Math.cos(car.psi),lx=Math.cos(car.psi),lz=-Math.sin(car.psi);
   car.x+=(car.vx*fx+car.vy*lx)*dt;car.z+=(car.vx*fz+car.vy*lz)*dt;
-  car.slipF=Math.abs(af);car.slipR=Math.abs(ar);car.spin=spin;car.lastFyr=Fyr;
+  car.slipF=Math.abs(af);car.slipR=Math.abs(ar);car.spin=spin;car.lastFyr=Fyr;car.lastFyf=Fyf;
 }
 function trackLocate(){
   const N=T.N;let best=1e18,bi=car.idx;
@@ -582,7 +589,7 @@ function trackLocate(){
   const a=Math.abs(car.lat),kerb=car.lat>0?T.kerbL[bi]:T.kerbR[bi];
   const edge=kerb?HALF+KERB:HALF;
   car.onKerb=!!kerb&&a>HALF-0.6&&a<HALF+KERB+0.6;
-  car.off4=a>edge+0.95;
+  car.off4=a>edge+0.95;car.grassF=clamp((a-edge)/1.9+0.5,0,1); // fração das rodas na grama (largura do carro ~1,9 m)
   // muro
   if(a>WALL-1.0){
     const nx=T.lx[bi]*Math.sign(car.lat),nz=T.lz[bi]*Math.sign(car.lat);
@@ -698,7 +705,11 @@ function readInputs(dt){
 // esterço máximo = o necessário para chegar ao limite do pneu nesta velocidade (+ margem para contraesterço ao escorregar)
 function steerMax(v){
   const vv=Math.max(v,1),muG=CAR.mu*9.81,L=CAR.a+CAR.b;
-  let d=Math.min(CAR.maxSteer,L*muG*1.05/(vv*vv)+0.045);
+  // ângulo de roda que leva o pneu ao limite (medido na própria física); o limite chega a ~70% da inclinação total
+  const VS=[12,18,25,33,42,50,60,75],DP=[0.265,0.132,0.0996,0.0753,0.0495,0.0374,0.0283,0.0214];
+  let pk;if(vv<=VS[0])pk=Math.min(CAR.maxSteer,DP[0]*VS[0]/vv);else if(vv>=VS[7])pk=DP[7]*VS[7]/vv;
+  else{let i=0;while(vv>VS[i+1])i++;pk=lerp(DP[i],DP[i+1],(vv-VS[i])/(VS[i+1]-VS[i]))}
+  let d=Math.min(CAR.maxSteer,pk/0.7);
   const beta=Math.atan2(car.vy,Math.max(Math.abs(car.vx),1));
   return d+Math.min(0.3,Math.abs(beta)*0.9);
 }
@@ -722,9 +733,9 @@ function applyAssists(){
   // freio assistido: compara com o perfil de velocidade da pista
   car.assistBrake=false;
   if(S.brakeAssist!=='off'&&v>8){
-    const m=S.brakeAssist==='high'?0.9:1.0,tol=S.brakeAssist==='high'?0.5:2.2;
+    const m=S.brakeAssist==='high'?0.9:0.97,tol=S.brakeAssist==='high'?0.5:0.8;
     let vl=1e9;for(let o=0;o<6;o++)vl=Math.min(vl,T.vP[(car.idx+o)%N]);vl*=m;
-    if(v>vl+tol){inp.brake=Math.max(inp.brake,clamp((v-vl)/5,0.35,1));inp.throttle=0;car.assistBrake=true}
+    if(v>vl+tol){const ay=Math.abs(car.r*v)/9.81;inp.brake=Math.max(inp.brake,clamp((v-vl)/5,0.3,ay>0.5?0.45:1));inp.throttle=0;car.assistBrake=true}
     else if(v>vl-1.5)inp.throttle=Math.min(inp.throttle,0.35); // segura o acelerador perto do limite
   }
 }
@@ -913,7 +924,7 @@ function autoQuality(dt){fpsAcc+=dt;fpsN++;fpsT+=dt;if(fpsT<3)return;const fps=f
 let lastT=performance.now(),accT=0;
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min((now-lastT)/1000,0.05);lastT=now;
+  let dt=Math.min((now-lastT)/1000,0.12);lastT=now; // até ~8 fps sem câmera lenta
   if(race.state!=='menu'&&!race.paused){
     readInputs(dt);
     if(race.state==='countdown'){updateCountdown(dt);inp.throttle=0;inp.brake=0;car.vx=0;car.vy=0;car.r=0}
@@ -921,7 +932,7 @@ function frame(now){
       if(race.cd<5){race.cd+=dt;if(race.cd>4.4)$('#count').style.display='none'}
     }
     if(race.state==='running'){
-      accT+=dt;const h=1/240;let n=0;while(accT>=h&&n<14){physStep(h);trackLocate();accT-=h;n++}if(n>=14)accT=0;
+      accT+=dt;const h=1/240;let n=0;while(accT>=h&&n<30){physStep(h);trackLocate();accT-=h;n++}if(n>=30)accT=0;
       lapLogic(dt);updateGear();
       // resgate: preso parado fora da pista
       if(Math.abs(car.vx)<1.5&&(inp.throttle>0.5||car.rev)&&Math.abs(car.lat)>HALF+KERB)car.stuckT=(car.stuckT||0)+dt;else car.stuckT=0;
