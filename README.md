@@ -23,6 +23,8 @@ apex-kart/
   ApexKartGP.apk      versão Android (APK de depuração, arm64)
 space-explorer/
   index.html          plataforma 2D em Saturno (canvas, scripts em js/ e estilo em css/)
+heranca-torta/
+  assets/             catálogo 3D dos assets do jogo (em criação): modelos .glb, ícones .png e o código que os gera
 craque-league/
   index.html          futebol estilo mobile 2016 (carreira, clube, partidas em canvas)
 ```
@@ -52,6 +54,16 @@ O carro do Turbo BR-316 ficou sem gasolina no meio da BR-316. A pé, em terceira
 - vence ao instalar 3 peças de motor e 4 galões (20 L) no carro e dar a partida.
 
 Reaproveita do Turbo BR-316: renderizador e iluminação, ciclo de horário (agora contínuo), chuva, cenário do sertão (carnaúba, mandacaru, moitas, casinhas, bodes, urubus), pedestre como personagem, áudio sintetizado e trilha, toque, gamepad e o visual da interface. Salva sozinho no `localStorage` com o prefixo `pseca`.
+
+## Herança Torta (em criação)
+
+Simulador de reconstrução e gestão: o herdeiro de um ponto comercial em ruínas junta material, reforma o prédio e abre as portas. Por enquanto existem só os assets, em `heranca-torta/assets/` (abra o `index.html` para ver, girar e reformar o prédio).
+
+- `modelos/`: 68 arquivos `.glb` (medidas em metros, frente em +z, origem no chão). Os 8 pontos de reforma têm versão `-ruina` e `-novo` e se encaixam somados na mesma origem.
+- `icones/`: um `.png` transparente de 256 px por modelo, para inventário.
+- Personagens: juntas nomeadas (`corpo`, `cabeca`, `ombroE/D`, `cotoveloE/D`, `maoE/D`, `quadrilE/D`, `joelhoE/D`, `peE/D`) e animações `parado`, `andar`, `trabalhar` e `servir`; o cachorro tem `parado` e `andar`.
+- No jogo web, em vez de baixar os `.glb`, dá para gerar tudo por código: carregar `three.min.js`, `nucleo.js`, `luz.js`, `objetos.js`, `predio.js` e `personagens.js` e chamar `HT.criar('telhado', true)` ou `HT.criar('heroi')`. `HT.nomeDaCasa('...')` muda o texto do letreiro.
+- Modelos, texturas e animações são originais. Fontes Shrikhand, Bowlby One e Barlow (licença SIL OFL) e three.js r128 (MIT).
 
 ## Pong
 

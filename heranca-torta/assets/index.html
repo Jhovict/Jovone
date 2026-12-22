@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Herança Torta: catálogo de assets</title>
+<link rel="icon" href="icones/carta.png">
+<style>
+@font-face{font-family:Shrikhand;src:url(fontes/shrikhand.woff2)}
+@font-face{font-family:"Bowlby One";src:url(fontes/bowlby-one.woff2)}
+@font-face{font-family:Barlow;font-weight:400;src:url(fontes/barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(fontes/barlow-600.woff2)}
+:root{--fundo:#12393b;--placa:#17494b;--placa2:#1f5a5c;--claro:#f7ead0;--suave:#b9cdbf;--ouro:#e8ad3c;--barro:#c4532c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--fundo);color:var(--claro);font:400 17px/1.35 Barlow,sans-serif;display:grid;grid-template-columns:372px 1fr}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+#lado{display:flex;flex-direction:column;min-height:0;border-right:4px solid var(--ouro)}
+header{padding:20px 22px 14px}
+h1{font:400 34px/1 Shrikhand,serif;text-shadow:2px 2px 0 var(--barro)}
+header p{color:var(--suave);margin-top:8px}
+#lista{overflow-y:auto;padding:0 22px 28px;flex:1;scrollbar-color:var(--placa2) transparent}
+#lista h2{font-size:17px;font-weight:600;color:var(--ouro);margin:22px 0 8px}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.item{background:var(--placa);border:2px solid transparent;border-radius:6px;padding:6px 4px 8px;text-align:center;font-size:14px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:4px}
+.item img{width:78px;height:78px;object-fit:contain}
+.item:hover{background:var(--placa2)}
+.item[aria-pressed=true]{border-color:var(--ouro);background:var(--placa2)}
+#cena{width:100%;background:var(--barro);border:0;border-radius:6px;padding:12px 14px;font-weight:600;font-size:18px;text-align:left}
+#cena[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--claro)}
+main{position:relative;min-width:0;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#ficha{position:absolute;left:20px;top:18px;pointer-events:none;background:var(--fundo);border-radius:6px;padding:9px 16px 10px;max-width:60%}
+#ficha b{display:block;font:400 27px/1.1 Shrikhand,serif}
+#ficha span{color:var(--suave)}
+#mesa{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mesa>*{background:var(--fundo);border:2px solid var(--fundo);border-radius:6px;min-height:44px;padding:6px 14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--claro)}
+@media(hover:hover){#mesa button:hover,#mesa a:hover{background:var(--placa2)}}
+#mesa button[aria-pressed=true],#mesa button[aria-pressed=true]:hover{background:var(--ouro);color:#2b1a0e;border-color:var(--ouro);font-weight:600}
+#mesa input{width:170px;background:transparent;border:0;border-bottom:2px solid var(--ouro);padding:4px 2px;border-radius:0}
+#carga{position:absolute;inset:0;display:grid;place-content:center;color:#3a2416;font:400 26px Shrikhand,serif;background:#e9c79a}
+#carga[hidden]{display:none}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:56% 44%}main{order:-1}#lado{border-right:0;border-top:4px solid var(--ouro)}header{padding:12px 16px 8px}h1{font-size:25px}header p{display:none}#lista{padding:0 16px 24px}.grade{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+ #ficha{left:14px;top:10px;max-width:92%}#ficha b{font-size:21px}#ficha span{font-size:15px}#mesa{left:0;right:0;bottom:8px;padding:0 10px;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}#mesa>*{flex:none;padding:4px 12px;font-size:16px}}
+@media(max-width:950px) and (max-height:500px) and (orientation:landscape){body{grid-template-columns:250px 1fr;grid-template-rows:100%}main{order:0}#lado{border-top:0;border-right:4px solid var(--ouro)}.grade{grid-template-columns:repeat(2,1fr)}#ficha{max-width:90%}#mesa{left:0;right:0;bottom:8px;padding:0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#mesa>*{flex:none}h1{font-size:24px}header{padding:12px 16px 8px}header p{display:none}#lista{padding:0 16px 20px}}
+</style>
+</head>
+<body>
+<div id="lado">
+ <header><h1>Herança Torta</h1><p>Catálogo de assets. Arraste para girar; role ou faça pinça para aproximar.</p></header>
+ <div id="lista"><button id="cena" aria-pressed="true">Cena montada: reforme o prédio</button></div>
+</div>
+<main><canvas id="tela" aria-label="Visualização 3D"></canvas><div id="ficha"><b></b><span></span></div><div id="mesa"></div><div id="carga">Abrindo o portão…</div></main>
+<script src="three.min.js"></script><script src="nucleo.js"></script><script src="luz.js"></script><script src="objetos.js"></script><script src="predio.js"></script><script src="personagens.js"></script><script src="medidas.js"></script>
+<script>
+const $=q=>document.querySelector(q),tela=$('#tela'),mesa=$('#mesa'),V3=THREE.Vector3;
+const R=new THREE.WebGLRenderer({canvas:tela,antialias:true});R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),CEU=new THREE.Color('#e9c79a');S.background=CEU;S.environment=HT.ambiente(R);
+const sol=new THREE.DirectionalLight(0xffe2b8,2.3);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.normalBias=.02;sol.shadow.bias=-.0004;S.add(sol,sol.target);
+const chao=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshStandardMaterial({color:0xc99a68,roughness:1}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;S.add(chao);
+const cam=new THREE.PerspectiveCamera(30,1,.02,120),alvo=new V3(),orb={a:.5,e:.4,r:5,min:1,max:20};
+let palco=null,mixers=[],atual='cena',estado=true,semTelhado=false,anim='parado',casa='Café Herança',pr=Math.min(devicePixelRatio||1,1.75);
+const reforma={};HT.pontos.forEach(p=>reforma[p]=false);const feitos={};
+function enquadra(c,r){sol.target.position.copy(c);sol.position.copy(c).add(new V3(5,8,7).normalize().multiplyScalar(r*3+1));Object.assign(sol.shadow.camera,{left:-r*1.3,right:r*1.3,top:r*1.3,bottom:-r*1.3,near:.05,far:r*7+3});sol.shadow.camera.updateProjectionMatrix();sol.shadow.needsUpdate=true}
+function limpa(){if(palco){S.remove(palco);if(palco.userData.solto)palco.traverse(o=>o.isMesh&&o.geometry.dispose())}mixers=[];palco=null}
+function toca(g,n){const m=new THREE.AnimationMixer(g),c=g.animations.find(a=>a.name==n)||g.animations[0];m.clipAction(c).play();mixers.push(m);return m}
+// === CENA MONTADA ===
+let cenario,gente;
+function ponto(p){const k=p+reforma[p];if(p=='letreiro'&&reforma[p]){HT.nomeDaCasa(casa);return HT.criar(p,true)}return feitos[k]||(feitos[k]=HT.criar(p,reforma[p]))}
+function monta(){limpa();chao.visible=false;S.fog=new THREE.Fog(CEU,20,44);palco=new THREE.Group();cenario=cenario||HT.terreno();palco.add(cenario);
+ const obra=palco.obra={};HT.pontos.forEach(p=>{const g=ponto(p);obra[p]=g;palco.add(g)});if(semTelhado)obra.telhado.visible=false;
+ if(!gente){gente=[['barraca',-2.4,1.1,0],['heroi-avental',-2.65,.42,.1,'servir'],['caminhoneiro',-1.75,2.65,3.5,'parado'],['professora',1.5,1.35,-.7,'parado'],['caramelo',.75,2.95,.5,'parado']].map(([id,x,z,r,a])=>{const g=HT.criar(id);g.position.set(x,z<1.95?.12:0,z);g.rotation.y=r;g.a=a;return g})}
+ gente.forEach(g=>{palco.add(g);if(g.a)toca(g,g.a)});S.add(palco);enquadra(new V3(0,1,-1),8.5)}
+// === PEÇA SOZINHA ===
+function peca(id){const a=HT.catalogo.find(x=>x.id==id);limpa();S.fog=null;palco=HT.criar(id,a.estados?estado:undefined);palco.userData.solto=true;S.add(palco);palco.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(palco),c=b.getCenter(new V3()),r=b.getSize(new V3()).length()/2;
+ chao.visible=true;chao.position.set(c.x,b.min.y-.003,c.z);chao.scale.setScalar(r*2.1);alvo.copy(c);enquadra(c,r);if(a.anima){if(!palco.animations.some(x=>x.name==anim))anim='parado';toca(palco,anim)}return r}
+function distancia(r){const f=cam.fov*Math.PI/360,h=Math.atan(Math.tan(f)*Math.min(1,cam.aspect));return r/Math.sin(h)}
+function abre(id,mantem){atual=id;document.querySelectorAll('.item').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==id));$('#cena').setAttribute('aria-pressed',id=='cena');
+ if(id=='cena'){monta();if(!mantem){alvo.set(-.1,cam.aspect<1.2?1.45:1.05,-.6);Object.assign(orb,{a:.32,e:.36,r:Math.min(27,cam.aspect<1.2?distancia(5.2):17.5),min:5,max:30})}}
+ else{const r=peca(id);if(!mantem)Object.assign(orb,{a:.5,e:.36,r:distancia(r)*1.08,min:r*1.1,max:r*8})}ficha()}
+function botao(t,on,f){const b=document.createElement('button');b.textContent=t;if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=f;mesa.append(b);return b}
+const num=n=>n.toLocaleString('pt-BR');
+function ficha(){const pos=mesa.scrollLeft;mesa.innerHTML='';const [n,d]=$('#ficha').children;
+ if(atual=='cena'){const k=HT.pontos.filter(p=>reforma[p]).length;n.textContent=k==8?casa:'Mercearia Dagoberto';d.textContent=k+' de 8 pontos reformados';
+  botao(k==8?'Voltar à ruína':'Reformar tudo',null,()=>{HT.pontos.forEach(p=>reforma[p]=k<8);abre('cena',1)});
+  HT.pontos.forEach(p=>botao(HT.catalogo.find(a=>a.id==p).nome,reforma[p],()=>{reforma[p]=!reforma[p];abre('cena',1)}));
+  botao('Ver por dentro',semTelhado,()=>{semTelhado=!semTelhado;if(semTelhado)orb.e=Math.max(orb.e,.85);palco.obra.telhado.visible=!semTelhado;ficha()});
+  if(reforma.letreiro){const l=document.createElement('label');l.textContent='Nome da casa';const i=document.createElement('input');i.value=casa;i.maxLength=24;i.oninput=()=>{casa=i.value.trim()||'Café Herança';const o=palco.obra.letreiro;palco.remove(o);o.traverse(x=>{if(x.name=='texto'){x.material.map.dispose();x.material.dispose()}if(x.isMesh)x.geometry.dispose()});palco.add(palco.obra.letreiro=ponto('letreiro'));if(k==8)n.textContent=casa};l.append(i);mesa.append(l)}
+ }else{const a=HT.catalogo.find(x=>x.id==atual),arq=atual+(a.estados?(estado?'-novo':'-ruina'):''),i=HT.medidas[arq];n.textContent=a.nome;const m=v=>v<1?num(Math.round(v*100))+' cm':num(+v.toFixed(1))+' m';d.textContent=`${m(i.m[0])} × ${m(i.m[1])} × ${m(i.m[2])}, ${num(i.tri)} triângulos`;
+  if(a.estados){botao('Ruína',!estado,()=>{estado=false;abre(atual,1)});botao('Reformado',estado,()=>{estado=true;abre(atual,1)})}
+  if(a.anima)palco.animations.forEach(c=>botao({parado:'Parado',andar:'Andar',trabalhar:'Trabalhar',servir:'Servir'}[c.name],c.name==anim,()=>{anim=c.name;mixers=[];toca(palco,anim);ficha()}));
+  for(const [t,h]of[['Baixar modelo (.glb)',`modelos/${arq}.glb`],['Baixar ícone (.png)',`icones/${arq}.png`]]){const l=document.createElement('a');l.href=h;l.download='';l.textContent=t;mesa.append(l)}}
+ mesa.scrollLeft=pos}
+// === LISTA ===
+['Prédio','Personagens','Materiais','Ferramentas','Cozinha e salão','Cenário'].forEach(c=>{const h=document.createElement('h2');h.textContent=c;const g=document.createElement('div');g.className='grade';HT.catalogo.filter(a=>a.cat==c).forEach(a=>{const b=document.createElement('button');b.className='item';b.dataset.id=a.id;b.innerHTML=`<img loading="lazy" alt="" src="icones/${a.id}${a.estados?'-novo':''}.png"><span></span>`;b.lastChild.textContent=a.nome;b.onclick=()=>abre(a.id);g.append(b)});$('#lista').append(h,g)});
+$('#cena').onclick=()=>abre('cena');
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||!/^Arrow(Left|Right)$/.test(e.key))return;const l=['cena',...[...document.querySelectorAll('.item')].map(b=>b.dataset.id)],i=(l.indexOf(atual)+(e.key=='ArrowRight'?1:-1)+l.length)%l.length;abre(l[i]);const b=document.querySelector(`[data-id="${l[i]}"]`)||$('#cena');b.scrollIntoView({block:'nearest'})});
+// === CÂMERA ===
+const dedos=new Map();let vao=0,parado=0;
+tela.onpointerdown=e=>{tela.setPointerCapture(e.pointerId);dedos.set(e.pointerId,[e.clientX,e.clientY]);vao=0;parado=1};
+tela.onpointermove=e=>{const d=dedos.get(e.pointerId);if(!d)return;const dx=e.clientX-d[0],dy=e.clientY-d[1];dedos.set(e.pointerId,[e.clientX,e.clientY]);if(dedos.size==1){orb.a-=dx*.007;orb.e=Math.min(1.5,Math.max(.03,orb.e+dy*.006))}else{const p=[...dedos.values()],v=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(vao)orb.r=Math.min(orb.max,Math.max(orb.min,orb.r*vao/v));vao=v}};
+tela.onpointerup=tela.onpointercancel=e=>{dedos.delete(e.pointerId);vao=0};
+tela.addEventListener('wheel',e=>{e.preventDefault();orb.r=Math.min(orb.max,Math.max(orb.min,orb.r*Math.exp(e.deltaY*.001)))},{passive:false});
+function ajusta(){const m=tela.parentElement;R.setPixelRatio(pr);R.setSize(m.clientWidth,m.clientHeight,false);cam.aspect=m.clientWidth/m.clientHeight;cam.updateProjectionMatrix()}
+let tam;addEventListener('resize',()=>{clearTimeout(tam);tam=setTimeout(()=>{ajusta();abre(atual,1)},120)});
+// === LAÇO (baixa a resolução se o aparelho não acompanhar) ===
+let ant=0,soma=0,qt=0;
+function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.1,(t-ant)/1000);ant=t;mixers.forEach(m=>m.update(dt));
+ soma+=dt;if(++qt==60){if(soma/60>1/28&&pr>.8){pr=Math.max(.8,pr*.8);ajusta()}soma=qt=0}
+ const c=Math.cos(orb.e);cam.position.set(alvo.x+Math.sin(orb.a)*c*orb.r,Math.max(.05,alvo.y+Math.sin(orb.e)*orb.r),alvo.z+Math.cos(orb.a)*c*orb.r);cam.lookAt(alvo);R.render(S,cam)}
+Promise.all(['Shrikhand','"Bowlby One"'].map(f=>document.fonts.load('40px '+f))).catch(()=>{}).then(()=>{ajusta();abre('cena');$('#carga').hidden=true;requestAnimationFrame(quadro)});
+</script>
+</body>
+</html>
