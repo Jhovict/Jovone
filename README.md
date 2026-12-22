@@ -126,6 +126,17 @@ Futebol em arquivo único (canvas 2D com projeção 3D, sem bibliotecas), inspir
 
 Salva no `localStorage` na chave `craque16_save_v1`.
 
+## Entre Rios
+
+Jogo 3D em arquivo único (`entre-rios/index.html`, Three.js por CDN, fontes embutidas) ambientado em Teresina (PI) e Timon (MA). O protagonista herda um ponto em ruínas no Centro e, com uma cinquentinha, faz fretes, junta material, reconstrói e abre um café, uma hamburgueria ou uma pastelaria.
+
+- **Mapa:** rios Parnaíba e Poti, avenidas, pontes, ferrovia e bairros traçados sobre o [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores do OpenStreetMap, ODbL), com distâncias reduzidas; as ruas menores e os prédios são gerados.
+- **Marcos:** Ponte Estaiada, Ponte Metálica, Igreja de São Benedito, Albertão, aeroporto, Encontro dos Rios, Estação de Timon; doze cartões-postais para encontrar.
+- **Progresso:** seis etapas de obra, depois despensa, pedidos, melhorias e fama até cinco estrelas.
+- **Controles:** teclado (WASD/setas, E interage, M mapa, C câmera, Espaço buzina, Esc pausa), controle (RT/LT, analógico, A, Y, X, RB, Start) e toque.
+
+Salva no `localStorage` nas chaves `entrerios_v1`, `entrerios_opc` e `entrerios_visto`.
+
 ## Como adicionar um jogo
 
 1. Crie uma pasta (ex.: `meu-fps/`) com um `index.html` — o jogo, de preferência em arquivo único.
