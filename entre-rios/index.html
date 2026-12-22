@@ -84,6 +84,7 @@ h1{font:clamp(54px,10vw,132px)/.84 var(--tit);color:var(--cal);text-shadow:4px 4
 <section id="menu" class="tela"><h1>ENTRE<br><em>RIOS</em></h1><p>Uma herança em ruínas, uma cinquentinha e duas cidades separadas pelo Parnaíba.</p><div class="ms"><button id="mCont" class="bt">Continuar</button><button id="mNovo" class="bt">Novo jogo</button></div><div class="ms" style="margin-top:14px"><button id="mComo" class="lk">Como jogar</button><button id="mNov" class="lk">Novidades</button><button id="mCred" class="lk">Créditos</button></div></section>
 <section id="painel" class="tela"><div id="caixa"><header><h2 id="cTit"></h2><div id="cSub"></div></header><div id="cCorpo"></div><div id="cBots"></div></div></section>
 <section id="mapa" class="tela"><canvas id="mapaC"></canvas><div id="mapaDica">Toque no mapa para traçar a rota. Losangos são cartões-postais.</div><button id="mapaX" class="bt">Fechar</button><small>© colaboradores do OpenStreetMap</small></section>
+<script>window.addEventListener("error",function(e){var c=document.querySelector("#carrega span");if(c&&!(e.target&&e.target.tagName))c.textContent=window.THREE?"Este navegador está sem aceleração 3D (WebGL). Ative-a ou abra o jogo no Chrome.":"Não foi possível carregar o motor 3D. Confira a internet e recarregue a página."})</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script>
